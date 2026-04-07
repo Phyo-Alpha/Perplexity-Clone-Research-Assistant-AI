@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Research Assistant</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    #answer-content h2 { font-size: 1.25rem; font-weight: 700; margin: 1rem 0 0.5rem; }
+    #answer-content h3 { font-size: 1.1rem; font-weight: 600; margin: 0.75rem 0 0.4rem; }
+    #answer-content p { margin-bottom: 0.75rem; line-height: 1.7; }
+    #answer-content ul, #answer-content ol { padding-left: 1.5rem; margin-bottom: 0.75rem; }
+    #answer-content li { margin-bottom: 0.25rem; }
+    #answer-content a { color: #6366f1; text-decoration: underline; }
+    #answer-content strong { font-weight: 600; }
+    .cursor-blink::after {
+      content: '|';
+      animation: blink 1s step-end infinite;
+      color: #6366f1;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+  </style>
+</head>
+<body class="bg-gray-950 text-gray-100 min-h-screen">
+
+  <!-- Hero / Search Section -->
+  <div id="hero" class="flex flex-col items-center justify-center min-h-screen px-4 transition-all duration-500">
+    <div class="mb-8 text-center">
+      <div class="flex items-center justify-center gap-2 mb-3">
+        <svg class="w-8 h-8 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/>
+        </svg>
+        <h1 class="text-3xl font-bold text-white">Research Assistant</h1>
+      </div>
+      <p class="text-gray-400 text-sm">Ask anything. Get answers with sources.</p>
+    </div>
+
+    <form id="search-form" class="w-full max-w-2xl">
+      <div class="relative flex items-center">
+        <input
+          id="query-input"
+          type="text"
+          placeholder="Ask a research question..."
+          class="w-full bg-gray-800 border border-gray-700 rounded-2xl px-6 py-4 pr-14 text-white placeholder-gray-500 text-base focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition"
+          autocomplete="off"
+        />
+        <button
+          type="submit"
+          id="submit-btn"
+          class="absolute right-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl p-2.5 transition disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7-7 7M3 12h18"/>
+          </svg>
+        </button>
+      </div>
+    </form>
+
+    <div class="mt-4 flex gap-2 flex-wrap justify-center">
+      <button onclick="setExample('What are the latest breakthroughs in quantum computing?')"
+        class="text-xs text-gray-400 hover:text-indigo-300 bg-gray-800 hover:bg-gray-700 px-3 py-1.5 rounded-full border border-gray-700 transition">
+        Quantum computing breakthroughs
+      </button>
+      <button onclick="setExample('How does LangChain compare to LlamaIndex in 2025?')"
+        class="text-xs text-gray-400 hover:text-indigo-300 bg-gray-800 hover:bg-gray-700 px-3 py-1.5 rounded-full border border-gray-700 transition">
+        LangChain vs LlamaIndex 2025
+      </button>
+      <button onclick="setExample('What is the current state of AI regulation globally?')"
+        class="text-xs text-gray-400 hover:text-indigo-300 bg-gray-800 hover:bg-gray-700 px-3 py-1.5 rounded-full border border-gray-700 transition">
+        AI regulation globally
+      </button>
+    </div>
+  </div>
+
+  <!-- Results Section (hidden until search) -->
+  <div id="results-section" class="hidden max-w-3xl mx-auto px-4 py-8">
+
+    <!-- Back + new search bar -->
+    <div class="flex items-center gap-3 mb-6">
+      <button onclick="resetToHome()"
+        class="text-gray-400 hover:text-white transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+        </svg>
+      </button>
+      <form id="inline-search-form" class="flex-1">
+        <div class="relative flex items-center">
+          <input
+            id="inline-query-input"
+            type="text"
+            class="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-2.5 pr-12 text-white placeholder-gray-500 text-sm focus:outline-none focus:border-indigo-500 transition"
+            autocomplete="off"
+          />
+          <button type="submit"
+            class="absolute right-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg p-1.5 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7-7 7M3 12h18"/>
+            </svg>
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Query display -->
+    <h2 id="query-display" class="text-xl font-semibold text-white mb-5"></h2>
+
+    <!-- Answer card -->
+    <div class="bg-gray-900 border border-gray-800 rounded-2xl p-6 mb-5">
+      <div class="flex items-center gap-2 mb-4 text-indigo-400">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 1 1 7.072 0l-.548.547A3.374 3.374 0 0 0 14 18.469V19a2 2 0 1 1-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+        </svg>
+        <span class="text-sm font-medium">Answer</span>
+      </div>
+
+      <!-- Loading state -->
+      <div id="loading-state" class="hidden">
+        <div class="flex items-center gap-3 text-gray-400">
+          <div class="flex gap-1">
+            <div class="w-2 h-2 bg-indigo-400 rounded-full animate-bounce" style="animation-delay:0ms"></div>
+            <div class="w-2 h-2 bg-indigo-400 rounded-full animate-bounce" style="animation-delay:150ms"></div>
+            <div class="w-2 h-2 bg-indigo-400 rounded-full animate-bounce" style="animation-delay:300ms"></div>
+          </div>
+          <span class="text-sm">Searching the web...</span>
+        </div>
+      </div>
+
+      <!-- Streaming answer -->
+      <div id="answer-content" class="text-gray-200 text-sm leading-relaxed"></div>
+    </div>
+
+    <!-- Error state -->
+    <div id="error-state" class="hidden bg-red-900/30 border border-red-800 rounded-xl p-4 mb-5 text-red-300 text-sm"></div>
+
+  </div>
+
+  <script>
+    const heroSection = document.getElementById('hero');
+    const resultsSection = document.getElementById('results-section');
+    const queryDisplay = document.getElementById('query-display');
+    const answerContent = document.getElementById('answer-content');
+    const loadingState = document.getElementById('loading-state');
+    const errorState = document.getElementById('error-state');
+    const submitBtn = document.getElementById('submit-btn');
+    const queryInput = document.getElementById('query-input');
+    const inlineQueryInput = document.getElementById('inline-query-input');
+
+    let rawMarkdown = '';
+
+    function setExample(text) {
+      queryInput.value = text;
+      queryInput.focus();
+    }
+
+    function resetToHome() {
+      heroSection.classList.remove('hidden');
+      resultsSection.classList.add('hidden');
+      queryInput.value = '';
+      rawMarkdown = '';
+    }
+
+    async function runSearch(query) {
+      if (!query.trim()) return;
+
+      // Switch to results view
+      heroSection.classList.add('hidden');
+      resultsSection.classList.remove('hidden');
+      queryDisplay.textContent = query;
+      inlineQueryInput.value = query;
+
+      // Reset state
+      rawMarkdown = '';
+      answerContent.innerHTML = '';
+      answerContent.classList.add('cursor-blink');
+      errorState.classList.add('hidden');
+      loadingState.classList.remove('hidden');
+      submitBtn.disabled = true;
+
+      try {
+        const response = await fetch('/api/research', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: `query=${encodeURIComponent(query)}`
+        });
+
+        if (!response.ok) throw new Error(`Server error: ${response.status}`);
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+
+        loadingState.classList.add('hidden');
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n');
+          buffer = lines.pop(); // keep incomplete line
+
+          for (const line of lines) {
+            if (!line.startsWith('data: ')) continue;
+            const raw = line.slice(6).trim();
+            if (raw === '[DONE]') break;
+
+            try {
+              const parsed = JSON.parse(raw);
+              if (parsed.error) {
+                errorState.textContent = `Error: ${parsed.error}`;
+                errorState.classList.remove('hidden');
+                break;
+              }
+              if (parsed.token) {
+                rawMarkdown += parsed.token;
+                answerContent.innerHTML = marked.parse(rawMarkdown);
+              }
+            } catch {}
+          }
+        }
+      } catch (err) {
+        loadingState.classList.add('hidden');
+        errorState.textContent = `Something went wrong: ${err.message}`;
+        errorState.classList.remove('hidden');
+      } finally {
+        answerContent.classList.remove('cursor-blink');
+        submitBtn.disabled = false;
+      }
+    }
+
+    document.getElementById('search-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      runSearch(queryInput.value);
+    });
+
+    document.getElementById('inline-search-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      runSearch(inlineQueryInput.value);
+    });
+  </script>
+
+</body>
+</html>
