@@ -44,7 +44,7 @@ The core concepts are the same. The Python ecosystem feels more research-oriente
 | Streaming | Server-Sent Events (SSE) via `StreamingResponse` |
 | Frontend | Vanilla JS + [Tailwind CSS](https://tailwindcss.com/) (CDN) + [marked.js](https://marked.js.org/) |
 | Templating | Jinja2 (served by FastAPI) |
-| Deployment | Docker + [Railway](https://railway.app/) |
+| Deployment | Docker + [Render](https://render.com/) |
 
 ---
 
@@ -65,7 +65,7 @@ research-assistant/
 ├── templates/
 │   └── index.html              # Perplexity-like UI
 ├── Dockerfile
-├── railway.toml
+├── render.yaml
 ├── .env.example
 └── requirements.txt
 ```
@@ -140,3 +140,17 @@ uvicorn app.main:app --reload
 ```
 
 Open [http://localhost:8000](http://localhost:8000) in your browser.
+
+---
+
+## Deploy to Render
+
+1. Push the repo to GitHub
+2. Go to [render.com](https://render.com) → New → Web Service → Connect your GitHub repo
+3. Render auto-detects `render.yaml` — no manual config needed
+4. Add your environment variables in the Render dashboard:
+   - `OPENAI_API_KEY`
+   - `TAVILY_API_KEY`
+5. Click **Deploy** — your app will be live at `https://research-assistant.onrender.com`
+
+> **Note:** Render's free tier spins down after 15 minutes of inactivity. The first request after sleep takes ~30 seconds to wake up.
