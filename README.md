@@ -19,6 +19,20 @@ I built this as a hobby project to explore how AI integration works in Python �
 
 ---
 
+## Motivation
+
+I've been building production apps with [Mastra AI](https://mastra.dev) in the JavaScript ecosystem — it handles agents, tools, and workflows with a very clean API. I was curious how the same patterns work in Python.
+
+This project is my exploration of that:
+
+- **LangChain** is the Python equivalent of Mastra's agent/tool system
+- **`astream_events`** in LangChain maps to Mastra's streaming step callbacks
+- **FastAPI + SSE** replaces the Next.js API routes I'd normally use for streaming to the UI
+
+The core concepts are the same. The Python ecosystem feels more research-oriented while Mastra/JS feels more production-focused out of the box — but both get the job done well.
+
+---
+
 ## Tech Stack
 
 | Layer | Technology |
@@ -126,28 +140,3 @@ uvicorn app.main:app --reload
 ```
 
 Open [http://localhost:8000](http://localhost:8000) in your browser.
-
----
-
-## Deploy to Railway
-
-1. Push the repo to GitHub
-2. Go to [railway.app](https://railway.app) → New Project → Deploy from GitHub repo
-3. Add your environment variables in the Railway dashboard:
-   - `OPENAI_API_KEY`
-   - `TAVILY_API_KEY`
-4. Railway auto-detects the `Dockerfile` and deploys
-
----
-
-## Motivation
-
-I've been building production apps with [Mastra AI](https://mastra.dev) in the JavaScript ecosystem — it handles agents, tools, and workflows with a very clean API. I was curious how the same patterns work in Python.
-
-This project is my exploration of that:
-
-- **LangChain** is the Python equivalent of Mastra's agent/tool system
-- **`astream_events`** in LangChain maps to Mastra's streaming step callbacks
-- **FastAPI + SSE** replaces the Next.js API routes I'd normally use for streaming to the UI
-
-The core concepts are the same. The Python ecosystem feels more research-oriented while Mastra/JS feels more production-focused out of the box — but both get the job done well.
